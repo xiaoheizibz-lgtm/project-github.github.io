@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generation Z - 新世代杂志</title>
+    
+    <!-- ============================================
+         📦 字体引入
+         使用 Google Fonts 加载三种字体：
+         - Playfair Display: 用于标题、引言（衬线字体）
+         - Noto Sans SC: 用于中文正文
+         - Bebas Neue: 用于大标题、数字（无衬线粗体）
+    ============================================ -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ============================================
+           🎨 全局颜色和字体变量
+           修改这里可以改变整个网站的配色和字体
+        ============================================ */
+        :root {
+            --color-bg: #0a0a0a;           /* 背景色（深黑） */
+            --color-cream: #f5f0e8;         /* 主文字色（米白） */
+            --color-accent: #ff3d00;        /* 强调色（橙红色，用于按钮、数字等） */
+            --color-accent-alt: #00ff87;    /* 备用强调色（绿色，目前未使用） */
+            --color-gray: #888;             /* 灰色（用于次要文字） */
+            --font-display: 'Bebas Neue', sans-serif;    /* 大标题字体 */
+            --font-serif: 'Playfair Display', serif;     /* 衬线字体 */
+            --font-body: 'Noto Sans SC', sans-serif;     /* 正文字体 */
+        }
+
+        /* ============================================
+           🔧 CSS 重置 - 清除浏览器默认样式
+        ============================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;  /* 平滑滚动效果 */
+        }
+
+        body {
+            background: var(--color-bg);
+            color: var(--color-cream);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ============================================
+           🌐 语言切换按钮（右上角的 中文 | RU）
+        ============================================ */
+        .lang-switcher {
+            position: fixed;           /* 固定在页面上 */
+            top: 1.5rem;
+            right: 3rem;
+            z-index: 101;              /* 确保在最上层 */
+            display: flex;
+            gap: 0;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .lang-btn {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: none;
+            color: var(--color-cream);
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        /* 当前选中的语言按钮样式 */
+        .lang-btn.active {
+            background: var(--color-accent);
+            color: var(--color-bg);
+        }
+
+        .lang-btn:hover:not(.active) {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* ============================================
+           📍 顶部导航栏
+        ============================================ */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            /* 渐变背景，从黑色到透明 */
+            background: linear-gradient(to bottom, var(--color-bg), transparent);
+        }
+
+        /* Logo 样式 */
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            letter-spacing: 4px;
+        }
+
+        .logo span {
+            color: var(--color-accent);  /* "Z" 字母用橙色 */
+        }
+
+        /* 导航链接（桌面端） */
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+            margin-right: 120px;  /* 给语言切换按钮留空间 */
+        }
+
+        .nav-links a {
+            color: var(--color-cream);
+            text-decoration: none;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.8;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 1;
+        }
+
+        /* ============================================
+           🍔 汉堡菜单按钮（仅手机端显示）
+        ============================================ */
+        .hamburger {
+            display: none;              /* 默认隐藏 */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            z-index: 102;
+            margin-right: 100px;        /* 给语言切换留空间 */
+        }
+
+        /* 汉堡菜单的三条线 */
+        .hamburger span {
+            display: block;
+            width: 24px;
+            height: 2px;
+            background: var(--color-cream);
+            margin: 3px 0;
+            transition: all 0.3s ease;
+        }
+
+        /* 汉堡菜单打开时的动画（变成 X） */
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(6px, -6px);
+        }
+
+        /* ============================================
+           📱 移动端导航菜单（全屏覆盖）
+        ============================================ */
+        .mobile-menu {
+            display: none;              /* 默认隐藏 */
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--color-bg);
+            z-index: 99;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        /* 菜单打开时显示 */
+        .mobile-menu.active {
+            display: flex;
+        }
+
+        /* 移动端菜单链接 */
+        .mobile-menu a {
+            color: var(--color-cream);
+            text-decoration: none;
+            font-family: var(--font-display);
+            font-size: 2rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            opacity: 0.8;
+            transition: all 0.3s;
+        }
+
+        .mobile-menu a:hover {
+            opacity: 1;
+            color: var(--color-accent);
+        }
+
+        /* ============================================
+           🏠 首屏大标题区域（GENERATION Z）
+        ============================================ */
+        .hero {
+            min-height: 100vh;          /* 占满整个屏幕高度 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 2rem;
+            overflow: hidden;
+        }
+
+        /* 首屏背景渐变效果（左下橙色光晕 + 右上绿色光晕） */
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(255, 61, 0, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(0, 255, 135, 0.1) 0%, transparent 50%);
+        }
+
+        /* 大标题 "GENERATION Z" */
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(6rem, 20vw, 16rem);  /* 响应式字体大小 */
+            letter-spacing: -0.02em;
+            line-height: 0.85;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-title span {
+            display: block;
+        }
+
+        /* "GENERATION" 文字描边效果（空心字） */
+        .hero-title .outline {
+            -webkit-text-stroke: 2px var(--color-cream);
+            color: transparent;
+        }
+
+        /* 副标题 */
+        .hero-subtitle {
+            font-family: var(--font-serif);
+            font-size: 1.1rem;
+            font-style: italic;
+            margin-top: 2rem;
+            letter-spacing: 3px;
+            opacity: 0.7;
+        }
+
+        /* 底部滚动提示（"探索" + 线条动画） */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            animation: bounce 2s infinite;  /* 上下弹跳动画 */
+        }
+
+        .scroll-indicator span {
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .scroll-indicator .line {
+            width: 1px;
+            height: 50px;
+            background: linear-gradient(to bottom, var(--color-cream), transparent);
+        }
+
+        /* 弹跳动画 */
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        /* ============================================
+           📊 介绍区域（左边文字 + 右边统计数据）
+        ============================================ */
+        .section-intro {
+            padding: 6rem 3rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;  /* 左右两栏 */
+            gap: 4rem;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* 左边的标题和描述 */
+        .section-intro .text h2 {
+            font-family: var(--font-serif);
+            font-size: 2.8rem;
+            line-height: 1.3;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-intro .text p {
+            font-size: 1rem;
+            color: var(--color-gray);
+            max-width: 480px;
+            line-height: 1.8;
+        }
+
+        /* 右边的统计数据网格 */
+        .section-intro .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);  /* 2x2 网格 */
+            gap: 1.5rem;
+        }
+
+        /* 每个统计卡片 */
+        .stat-item {
+            text-align: center;
+            padding: 2rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            border-color: var(--color-accent);
+        }
+
+        /* 统计数字（橙色大字） */
+        .stat-item .number {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            color: var(--color-accent);
+        }
+
+        /* 统计标签（灰色小字） */
+        .stat-item .label {
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 0.5rem;
+            color: var(--color-gray);
+        }
+
+        /* ============================================
+           👥 人物卡片区域
+        ============================================ */
+        .profiles-section {
+            padding: 4rem 3rem;
+        }
+
+        /* 区域头部（标题 + "查看全部"链接） */
+        .profiles-section .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 3rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .profiles-section h2 {
+            font-family: var(--font-display);
+            font-size: 4rem;
+            letter-spacing: 4px;
+        }
+
+        .profiles-section .view-all {
+            color: var(--color-accent);
+            text-decoration: none;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* 人物卡片网格（3列） */
+        .profiles-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        /* 单个人物卡片 */
+        .profile-card {
+            position: relative;
+            aspect-ratio: 3/4;           /* 3:4 比例 */
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        /* 卡片底部渐变遮罩（让文字更清晰） */
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 50%);
+            z-index: 1;
+        }
+
+        /* 卡片图片 */
+        .profile-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+            filter: grayscale(20%);      /* 轻微灰度 */
+        }
+
+        /* 悬停效果：放大 + 去掉灰度 */
+        .profile-card:hover img {
+            transform: scale(1.08);
+            filter: grayscale(0%);
+        }
+
+        /* 卡片底部信息 */
+        .profile-card .info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1.5rem;
+            z-index: 2;
+        }
+
+        /* 人物姓名 */
+        .profile-card .name {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        /* 右上角年龄数字 */
+        .profile-card .age {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            color: var(--color-accent);
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            z-index: 2;
+        }
+
+        /* 人物头衔 */
+        .profile-card .title {
+            font-size: 0.8rem;
+            color: var(--color-gray);
+        }
+
+        /* 人物标签（橙色背景） */
+        .profile-card .tag {
+            display: inline-block;
+            padding: 0.25rem 0.7rem;
+            background: var(--color-accent);
+            color: var(--color-bg);
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 0.8rem;
+        }
+
+        /* ============================================
+           ⭐ 封面人物区域（左图右文布局）
+        ============================================ */
+        .featured-profile {
+            display: grid;
+            grid-template-columns: 1fr 1fr;  /* 左右各占一半 */
+            min-height: 90vh;
+            margin: 6rem 0;
+        }
+
+        /* 左边图片区域 */
+        .featured-profile .image-side {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .featured-profile .image-side img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 右边内容区域（米白色背景） */
+        .featured-profile .content-side {
+            background: var(--color-cream);
+            color: var(--color-bg);
+            padding: 5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* "封面人物" 标签 */
+        .featured-profile .label {
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--color-accent);
+            margin-bottom: 1.5rem;
+        }
+
+        /* 人物姓名 */
+        .featured-profile h3 {
+            font-family: var(--font-serif);
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 0.5rem;
+        }
+
+        /* 背景大数字（年龄） */
+        .featured-profile .age-tag {
+            font-family: var(--font-display);
+            font-size: 7rem;
+            line-height: 1;
+            opacity: 0.08;               /* 非常淡 */
+            position: absolute;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* 人物描述 */
+        .featured-profile .description {
+            font-size: 1rem;
+            line-height: 1.8;
+            margin: 1.5rem 0;
+            color: #555;
+        }
+
+        /* 引言（左边橙色竖线） */
+        .featured-profile .quote {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.3rem;
+            padding: 1.5rem;
+            border-left: 3px solid var(--color-accent);
+            margin: 1.5rem 0;
+            line-height: 1.6;
+        }
+
+        /* "阅读完整故事" 按钮 */
+        .read-more-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 1rem 1.8rem;
+            background: var(--color-bg);
+            color: var(--color-cream);
+            text-decoration: none;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            width: fit-content;
+        }
+
+        .read-more-btn:hover {
+            background: var(--color-accent);
+        }
+
+        /* ============================================
+           🏷️ 分类标签区域
+        ============================================ */
+        .categories {
+            padding: 6rem 3rem;
+        }
+
+        .categories h2 {
+            font-family: var(--font-display);
+            font-size: 4rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            letter-spacing: 4px;
+        }
+
+        /* 分类标签容器 */
+        .category-list {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* 单个分类标签 */
+        .category-item {
+            padding: 0.8rem 2rem;
+            border: 1px solid rgba(255,255,255,0.3);
+            text-decoration: none;
+            color: var(--color-cream);
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        /* 悬停效果 */
+        .category-item:hover {
+            border-color: var(--color-accent);
+            background: var(--color-accent);
+            color: var(--color-bg);
+        }
+
+        /* ============================================
+           📧 邮件订阅区域（橙色背景）
+        ============================================ */
+        .newsletter {
+            background: linear-gradient(135deg, var(--color-accent) 0%, #ff6b35 100%);
+            padding: 6rem 3rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 背景大 "Z" 字母装饰 */
+        .newsletter::before {
+            content: 'Z';
+            position: absolute;
+            font-family: var(--font-display);
+            font-size: 40vw;
+            opacity: 0.1;
+            right: -5%;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .newsletter h2 {
+            font-family: var(--font-serif);
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--color-bg);
+        }
+
+        .newsletter p {
+            color: rgba(0,0,0,0.6);
+            margin-bottom: 2rem;
+        }
+
+        /* 订阅表单 */
+        .newsletter-form {
+            display: flex;
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        .newsletter-form input {
+            flex: 1;
+            padding: 1rem 1.2rem;
+            border: none;
+            background: var(--color-bg);
+            color: var(--color-cream);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .newsletter-form input::placeholder {
+            color: var(--color-gray);
+        }
+
+        .newsletter-form button {
+            padding: 1rem 1.5rem;
+            background: var(--color-cream);
+            color: var(--color-bg);
+            border: none;
+            font-size: 0.8rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .newsletter-form button:hover {
+            background: var(--color-bg);
+            color: var(--color-cream);
+        }
+
+        /* ============================================
+           🦶 页脚区域
+        ============================================ */
+        footer {
+            padding: 5rem 3rem 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* 页脚内容网格（4列） */
+        .footer-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;  /* 第一列宽一些 */
+            gap: 3rem;
+            margin-bottom: 3rem;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* 页脚 Logo 区域 */
+        .footer-brand .logo {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-brand p {
+            color: var(--color-gray);
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        /* 页脚链接列 */
+        .footer-links h4 {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            margin-bottom: 1.2rem;
+        }
+
+        .footer-links ul {
+            list-style: none;
+        }
+
+        .footer-links a {
+            color: var(--color-gray);
+            text-decoration: none;
+            font-size: 0.85rem;
+            display: block;
+            padding: 0.3rem 0;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--color-accent);
+        }
+
+        /* 页脚底部（版权 + 社交链接） */
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-bottom p {
+            color: var(--color-gray);
+            font-size: 0.8rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .social-links a {
+            color: var(--color-cream);
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .social-links a:hover {
+            color: var(--color-accent);
+        }
+
+        /* ============================================
+           🔲 人物详情弹窗
+        ============================================ */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.95);
+            z-index: 1000;
+            display: none;              /* 默认隐藏 */
+            overflow-y: auto;
+        }
+
+        /* 弹窗显示状态 */
+        .modal-overlay.active {
+            display: block;
+        }
+
+        .modal {
+            max-width: 900px;
+            margin: 3rem auto;
+            padding: 2rem;
+        }
+
+        /* 关闭按钮 */
+        .modal-close {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: none;
+            border: none;
+            color: var(--color-cream);
+            font-size: 2rem;
+            cursor: pointer;
+            z-index: 1001;
+            opacity: 0.7;
+        }
+
+        .modal-close:hover {
+            opacity: 1;
+        }
+
+        /* 弹窗头部（图片 + 基本信息） */
+        .modal-header {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        .modal-image {
+            aspect-ratio: 3/4;
+            overflow: hidden;
+        }
+
+        .modal-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .modal-intro {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* 弹窗中的年龄数字 */
+        .modal-intro .age {
+            font-family: var(--font-display);
+            font-size: 5rem;
+            color: var(--color-accent);
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+
+        .modal-intro .name {
+            font-family: var(--font-serif);
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-intro .title {
+            color: var(--color-gray);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-intro .tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .modal-intro .tag {
+            padding: 0.4rem 0.8rem;
+            background: rgba(255,255,255,0.1);
+            font-size: 0.7rem;
+            letter-spacing: 1px;
+        }
+
+        /* 弹窗引言 */
+        .modal-content .quote {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.4rem;
+            border-left: 3px solid var(--color-accent);
+            padding-left: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        /* 弹窗故事内容 */
+        .modal-content .story {
+            color: #aaa;
+            line-height: 1.9;
+        }
+
+        .modal-content .story p {
+            margin-bottom: 1.2rem;
+        }
+
+        /* ============================================
+           📱 响应式布局 - 平板 (1024px 以下)
+        ============================================ */
+        @media (max-width: 1024px) {
+            .profiles-grid {
+                grid-template-columns: repeat(2, 1fr);  /* 2列 */
+            }
+
+            .featured-profile {
+                grid-template-columns: 1fr;  /* 单列 */
+            }
+
+            .section-intro {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* ============================================
+           📱 响应式布局 - 手机 (768px 以下)
+        ============================================ */
+        @media (max-width: 768px) {
+            nav {
+                padding: 1rem 1.5rem;
+            }
+
+            /* 隐藏桌面端导航链接 */
+            .nav-links {
+                display: none;
+            }
+
+            /* 显示汉堡菜单按钮 */
+            .hamburger {
+                display: flex;
+            }
+
+            /* 调整语言切换按钮位置 */
+            .lang-switcher {
+                right: 1.5rem;
+                top: 1rem;
+            }
+
+            .hero-title {
+                font-size: 4rem;
+            }
+
+            .hero-subtitle {
+                font-size: 0.9rem;
+                text-align: center;
+                padding: 0 1rem;
+            }
+
+            .profiles-grid {
+                grid-template-columns: 1fr;  /* 1列 */
+            }
+
+            .profiles-section,
+            .categories,
+            .section-intro {
+                padding: 3rem 1.5rem;
+            }
+
+            .profiles-section h2,
+            .categories h2 {
+                font-size: 2.5rem;
+            }
+
+            .section-intro .text h2 {
+                font-size: 2rem;
+            }
+
+            .featured-profile .content-side {
+                padding: 2.5rem;
+            }
+
+            .featured-profile h3 {
+                font-size: 2rem;
+            }
+
+            .featured-profile .quote {
+                font-size: 1.1rem;
+            }
+
+            .footer-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .modal-header {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-intro .age {
+                font-size: 3.5rem;
+            }
+
+            .modal-intro .name {
+                font-size: 1.8rem;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
+            }
+
+            .newsletter-form input,
+            .newsletter-form button {
+                width: 100%;
+            }
+
+            .category-item {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================
+         🌐 语言切换按钮
+    ============================================ -->
+    <div class="lang-switcher">
+        <button class="lang-btn active" id="btn-zh">中文</button>
+        <button class="lang-btn" id="btn-ru">RU</button>
+    </div>
+
+    <!-- ============================================
+         📍 顶部导航栏
+         data-i18n 属性用于多语言切换
+    ============================================ -->
+    <nav>
+        <div class="logo">GENERATION <span>Z</span></div>
+        
+        <!-- 桌面端导航链接 -->
+        <ul class="nav-links">
+            <li><a href="#profiles" data-i18n="nav.profiles">人物</a></li>
+            <li><a href="#stories" data-i18n="nav.stories">故事</a></li>
+            <li><a href="#categories" data-i18n="nav.categories">分类</a></li>
+            <li><a href="#about" data-i18n="nav.about">关于</a></li>
+        </ul>
+        
+        <!-- 🍔 汉堡菜单按钮（手机端显示） -->
+        <div class="hamburger" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <!-- ============================================
+         📱 移动端导航菜单（全屏）
+    ============================================ -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#profiles" data-i18n="nav.profiles" class="mobile-link">人物</a>
+        <a href="#stories" data-i18n="nav.stories" class="mobile-link">故事</a>
+        <a href="#categories" data-i18n="nav.categories" class="mobile-link">分类</a>
+        <a href="#about" data-i18n="nav.about" class="mobile-link">关于</a>
+    </div>
+
+    <!-- ============================================
+         🏠 首屏大标题区域
+    ============================================ -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <h1 class="hero-title">
+            <span class="outline">GENERATION</span>
+            <span>Z</span>
+        </h1>
+        <p class="hero-subtitle" data-i18n="hero.subtitle">新世代 · 新声音 · 新力量</p>
+        <div class="scroll-indicator">
+            <span data-i18n="hero.scroll">探索</span>
+            <div class="line"></div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         📊 介绍区域（左文字 + 右统计）
+    ============================================ -->
+    <section class="section-intro">
+        <div class="text">
+            <h2 data-i18n="intro.title">记录Z世代的<br>每一个闪光时刻</h2>
+            <p data-i18n="intro.desc">我们关注1995年至2010年出生的年轻一代，记录他们的故事、梦想与成就。他们正在以自己的方式改变世界。</p>
+        </div>
+        <div class="stats">
+            <!-- 修改数字直接改 .number 里的内容 -->
+            <div class="stat-item">
+                <div class="number">200+</div>
+                <div class="label" data-i18n="stats.interviews">人物专访</div>
+            </div>
+            <div class="stat-item">
+                <div class="number">50</div>
+                <div class="label" data-i18n="stats.cities">城市覆盖</div>
+            </div>
+            <div class="stat-item">
+                <div class="number">1M+</div>
+                <div class="label" data-i18n="stats.readers">月阅读量</div>
+            </div>
+            <div class="stat-item">
+                <div class="number">15</div>
+                <div class="label" data-i18n="stats.partners">合作媒体</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================
+         👥 人物卡片区域
+         卡片由 JavaScript 动态生成
+    ============================================ -->
+    <section class="profiles-section" id="profiles">
+        <div class="section-header">
+            <h2 data-i18n="profiles.title">本期人物</h2>
+            <a href="#" class="view-all" data-i18n="profiles.viewAll">查看全部 →</a>
+        </div>
+        <div class="profiles-grid" id="profilesGrid">
+            <!-- 人物卡片由 JS 生成 -->
+        </div>
+    </section>
+
+    <!-- ============================================
+         ⭐ 封面人物区域
+    ============================================ -->
+    <section class="featured-profile" id="stories">
+        <div class="image-side">
+            <!-- 修改封面人物图片：改这里的 src -->
+            <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=800&h=1000&fit=crop" alt="Featured">
+        </div>
+        <div class="content-side">
+            <span class="label" data-i18n="featured.label">封面人物</span>
+            <h3 data-i18n="featured.name">赵雨桐</h3>
+            <span class="age-tag">19</span>
+            <p class="description" data-i18n="featured.desc">19岁的赵雨桐是一位多才多艺的年轻艺术家。她的数字艺术作品曾在巴黎、纽约和东京展出，被评为最值得关注的Z世代艺术家之一。</p>
+            <blockquote class="quote" data-i18n="featured.quote">我相信艺术可以跨越语言和文化的障碍，连接每一个人的心灵。</blockquote>
+            <a href="#" class="read-more-btn" data-i18n="featured.readMore">阅读完整故事 →</a>
+        </div>
+    </section>
+
+    <!-- ============================================
+         🏷️ 分类标签区域
+         标签由 JavaScript 动态生成
+    ============================================ -->
+    <section class="categories" id="categories">
+        <h2 data-i18n="categories.title">探索分类</h2>
+        <div class="category-list" id="categoryList">
+            <!-- 分类标签由 JS 生成 -->
+        </div>
+    </section>
+
+    <!-- ============================================
+         📧 邮件订阅区域
+    ============================================ -->
+    <section class="newsletter">
+        <h2 data-i18n="newsletter.title">订阅我们的周刊</h2>
+        <p data-i18n="newsletter.desc">每周获取最新的Z世代人物故事和深度访谈</p>
+        <div class="newsletter-form">
+            <input type="email" id="newsletterInput" placeholder="输入您的邮箱地址">
+            <button type="button" data-i18n="newsletter.btn">订阅</button>
+        </div>
+    </section>
+
+    <!-- ============================================
+         🦶 页脚区域
+    ============================================ -->
+    <footer id="about">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <div class="logo">GEN <span>Z</span></div>
+                <p data-i18n="footer.about">Generation Z 是一本专注于记录Z世代故事的数字杂志。我们相信每个年轻人都有独特的故事值得被讲述。</p>
+            </div>
+            <div class="footer-links">
+                <h4 data-i18n="footer.nav">导航</h4>
+                <ul>
+                    <li><a href="#" data-i18n="footer.home">首页</a></li>
+                    <li><a href="#" data-i18n="nav.profiles">人物</a></li>
+                    <li><a href="#" data-i18n="nav.stories">故事</a></li>
+                    <li><a href="#" data-i18n="nav.categories">分类</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4 data-i18n="footer.aboutTitle">关于</h4>
+                <ul>
+                    <li><a href="#" data-i18n="footer.aboutUs">关于我们</a></li>
+                    <li><a href="#" data-i18n="footer.team">编辑团队</a></li>
+                    <li><a href="#" data-i18n="footer.submit">投稿指南</a></li>
+                    <li><a href="#" data-i18n="footer.contact">联系我们</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4 data-i18n="footer.legal">法律</h4>
+                <ul>
+                    <li><a href="#" data-i18n="footer.privacy">隐私政策</a></li>
+                    <li><a href="#" data-i18n="footer.terms">使用条款</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2024 Generation Z Magazine</p>
+            <div class="social-links">
+                <!-- 修改社交媒体链接：改 href -->
+                <a href="#">WeChat</a>
+                <a href="#">Telegram</a>
+                <a href="#">Instagram</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================
+         🔲 人物详情弹窗
+         点击人物卡片时显示
+    ============================================ -->
+    <div class="modal-overlay" id="modal">
+        <button class="modal-close" id="modalClose">×</button>
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-image">
+                    <img id="modalImage" src="" alt="">
+                </div>
+                <div class="modal-intro">
+                    <div class="age" id="modalAge"></div>
+                    <h2 class="name" id="modalName"></h2>
+                    <p class="title" id="modalTitle"></p>
+                    <div class="tags" id="modalTags"></div>
+                </div>
+            </div>
+            <div class="modal-content">
+                <blockquote class="quote" id="modalQuote"></blockquote>
+                <div class="story" id="modalStory"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         📜 JavaScript 代码
+    ============================================ -->
+    <script>
+        (function() {
+            
+            /* ============================================
+               🌐 翻译数据
+               这里存储所有的中文和俄语文本
+               key 对应 HTML 中的 data-i18n 属性
+               
+               【如何修改文字】
+               找到对应的 key，修改后面的文字即可
+               例如修改导航"人物"为"英雄"：
+               'nav.profiles': '英雄',
+            ============================================ */
+            var translations = {
+                // ===== 中文翻译 =====
+                zh: {
+                    // 导航栏
+                    'nav.profiles': '人物',
+                    'nav.stories': '故事',
+                    'nav.categories': '分类',
+                    'nav.about': '关于',
+                    
+                    // 首屏
+                    'hero.subtitle': '新世代 · 新声音 · 新力量',
+                    'hero.scroll': '探索',
+                    
+                    // 介绍区域
+                    'intro.title': '记录Z世代的<br>每一个闪光时刻',
+                    'intro.desc': '我们关注1995年至2010年出生的年轻一代，记录他们的故事、梦想与成就。他们正在以自己的方式改变世界。',
+                    
+                    // 统计数据标签
+                    'stats.interviews': '人物专访',
+                    'stats.cities': '城市覆盖',
+                    'stats.readers': '月阅读量',
+                    'stats.partners': '合作媒体',
+                    
+                    // 人物区域
+                    'profiles.title': '本期人物',
+                    'profiles.viewAll': '查看全部 →',
+                    
+                    // 封面人物
+                    'featured.label': '封面人物',
+                    'featured.name': '赵雨桐',
+                    'featured.desc': '19岁的赵雨桐是一位多才多艺的年轻艺术家。她的数字艺术作品曾在巴黎、纽约和东京展出，被评为最值得关注的Z世代艺术家之一。',
+                    'featured.quote': '我相信艺术可以跨越语言和文化的障碍，连接每一个人的心灵。',
+                    'featured.readMore': '阅读完整故事 →',
+                    
+                    // 分类
+                    'categories.title': '探索分类',
+                    
+                    // 订阅
+                    'newsletter.title': '订阅我们的周刊',
+                    'newsletter.desc': '每周获取最新的Z世代人物故事和深度访谈',
+                    'newsletter.placeholder': '输入您的邮箱地址',
+                    'newsletter.btn': '订阅',
+                    
+                    // 页脚
+                    'footer.about': 'Generation Z 是一本专注于记录Z世代故事的数字杂志。我们相信每个年轻人都有独特的故事值得被讲述。',
+                    'footer.nav': '导航',
+                    'footer.home': '首页',
+                    'footer.aboutTitle': '关于',
+                    'footer.aboutUs': '关于我们',
+                    'footer.team': '编辑团队',
+                    'footer.submit': '投稿指南',
+                    'footer.contact': '联系我们',
+                    'footer.legal': '法律',
+                    'footer.privacy': '隐私政策',
+                    'footer.terms': '使用条款'
+                },
+                
+                // ===== 俄语翻译 =====
+                ru: {
+                    // 导航栏
+                    'nav.profiles': 'Герои',
+                    'nav.stories': 'Истории',
+                    'nav.categories': 'Категории',
+                    'nav.about': 'О нас',
+                    
+                    // 首屏
+                    'hero.subtitle': 'Новое поколение · Новые голоса · Новая сила',
+                    'hero.scroll': 'Открыть',
+                    
+                    // 介绍区域
+                    'intro.title': 'Фиксируем каждый<br>яркий момент поколения Z',
+                    'intro.desc': 'Мы рассказываем о молодом поколении, родившемся с 1995 по 2010 год, записываем их истории, мечты и достижения. Они меняют мир по-своему.',
+                    
+                    // 统计数据标签
+                    'stats.interviews': 'Интервью',
+                    'stats.cities': 'Городов',
+                    'stats.readers': 'Читателей/мес',
+                    'stats.partners': 'Партнёров СМИ',
+                    
+                    // 人物区域
+                    'profiles.title': 'Герои выпуска',
+                    'profiles.viewAll': 'Смотреть все →',
+                    
+                    // 封面人物
+                    'featured.label': 'На обложке',
+                    'featured.name': 'Чжао Юйтун',
+                    'featured.desc': '19-летняя Чжао Юйтун — талантливая молодая художница. Её цифровые работы выставлялись в Париже, Нью-Йорке и Токио. Она названа одной из самых перспективных художников поколения Z.',
+                    'featured.quote': 'Я верю, что искусство может преодолеть языковые и культурные барьеры и соединить сердца людей.',
+                    'featured.readMore': 'Читать историю →',
+                    
+                    // 分类
+                    'categories.title': 'Категории',
+                    
+                    // 订阅
+                    'newsletter.title': 'Подпишитесь на рассылку',
+                    'newsletter.desc': 'Получайте новые истории и интервью каждую неделю',
+                    'newsletter.placeholder': 'Введите ваш email',
+                    'newsletter.btn': 'Подписаться',
+                    
+                    // 页脚
+                    'footer.about': 'Generation Z — цифровой журнал, посвящённый историям поколения Z. Мы верим, что у каждого молодого человека есть уникальная история.',
+                    'footer.nav': 'Навигация',
+                    'footer.home': 'Главная',
+                    'footer.aboutTitle': 'О нас',
+                    'footer.aboutUs': 'О журнале',
+                    'footer.team': 'Редакция',
+                    'footer.submit': 'Как стать героем',
+                    'footer.contact': 'Контакты',
+                    'footer.legal': 'Правовая информация',
+                    'footer.privacy': 'Политика конфиденциальности',
+                    'footer.terms': 'Условия использования'
+                }
+            };
+
+            /* ============================================
+               👥 人物数据
+               
+               【如何添加新人物】
+               复制下面的模板，填入信息，添加到数组末尾：
+               
+               {
+                   id: 7,                    // ID，每个人物不同
+                   age: 18,                  // 年龄
+                   image: '图片链接',         // 图片URL
+                   zh: {                     // 中文信息
+                       name: '姓名',
+                       title: '头衔',
+                       tags: ['标签1', '标签2'],
+                       quote: '人物语录',
+                       story: '<p>第一段故事</p><p>第二段故事</p>'
+                   },
+                   ru: {                     // 俄语信息
+                       name: 'Имя',
+                       title: 'Должность',
+                       tags: ['Тег1', 'Тег2'],
+                       quote: 'Цитата',
+                       story: '<p>Первый абзац</p><p>Второй абзац</p>'
+                   }
+               }
+            ============================================ */
+            var profiles = [
+                {
+                    id: 1,
+                    age: 16,
+                    image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=600&h=800&fit=crop',
+                    zh: {
+                        name: '王晓雨',
+                        title: '全国青年创新大赛冠军',
+                        tags: ['科技创新', '发明家'],
+                        quote: '创新不是天才的专利，而是每一个敢于质疑现状的人的权利。',
+                        story: '<p>16岁的王晓雨来自四川成都，是今年全国青年创新大赛的冠军。她发明的智能水质监测系统已经在多个农村地区投入使用。</p><p>从小对科学充满好奇的她，在初中时就开始自学编程和电子电路知识。未来，她希望能进入清华大学继续深造。</p>'
+                    },
+                    ru: {
+                        name: 'Ван Сяоюй',
+                        title: 'Победитель Национального конкурса молодых инноваторов',
+                        tags: ['Технологии', 'Изобретатель'],
+                        quote: 'Инновации — это право каждого, кто осмеливается ставить под вопрос существующее положение вещей.',
+                        story: '<p>16-летняя Ван Сяоюй из Чэнду — победитель Национального конкурса молодых инноваторов. Её Умная система мониторинга воды уже используется в нескольких сельских районах.</p><p>С детства увлечённая наукой, она начала изучать программирование ещё в средней школе. В будущем мечтает поступить в Университет Цинхуа.</p>'
+                    }
+                },
+                {
+                    id: 2,
+                    age: 19,
+                    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=800&fit=crop',
+                    zh: {
+                        name: '李明轩',
+                        title: '独立音乐人 · 百万粉丝创作者',
+                        tags: ['音乐', '创作者'],
+                        quote: '音乐是我与世界对话的方式，每一个音符都是我内心的独白。',
+                        story: '<p>李明轩的音乐之路始于高中时期一把借来的吉他。如今，这位19岁的独立音乐人拥有超过百万粉丝。</p><p>去年，他完成了首次全国巡演，从北京到深圳，从成都到上海。</p>'
+                    },
+                    ru: {
+                        name: 'Ли Минсюань',
+                        title: 'Независимый музыкант · Миллион подписчиков',
+                        tags: ['Музыка', 'Автор'],
+                        quote: 'Музыка — это мой способ говорить с миром. Каждая нота — это монолог моей души.',
+                        story: '<p>Музыкальный путь Ли Минсюаня начался в старшей школе с одолженной гитары. Сейчас у 19-летнего независимого музыканта более миллиона подписчиков.</p><p>В прошлом году он провёл свой первый национальный тур — от Пекина до Шэньчжэня, от Чэнду до Шанхая.</p>'
+                    }
+                },
+                {
+                    id: 3,
+                    age: 17,
+                    image: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600&h=800&fit=crop',
+                    zh: {
+                        name: '张思琪',
+                        title: '环保活动家 · TEDx演讲者',
+                        tags: ['社会影响', '环保'],
+                        quote: '我们这一代人没有时间等待，地球的未来就在我们手中。',
+                        story: '<p>张思琪在15岁时发起了零废弃校园运动，如今这个项目已经覆盖了全国超过200所学校。</p><p>她的TEDx演讲年轻人的气候行动在网络上引发了广泛讨论。</p>'
+                    },
+                    ru: {
+                        name: 'Чжан Сыци',
+                        title: 'Эко-активист · Спикер TEDx',
+                        tags: ['Социальное влияние', 'Экология'],
+                        quote: 'У нашего поколения нет времени ждать. Будущее планеты в наших руках.',
+                        story: '<p>В 15 лет Чжан Сыци запустила движение Школа без отходов, которое теперь охватывает более 200 школ по всей стране.</p><p>Её выступление на TEDx Климатические действия молодёжи вызвало широкий резонанс в сети.</p>'
+                    }
+                },
+                {
+                    id: 4,
+                    age: 20,
+                    image: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=600&h=800&fit=crop',
+                    zh: {
+                        name: '陈浩然',
+                        title: '电竞职业选手 · 世界冠军',
+                        tags: ['电子竞技', '世界冠军'],
+                        quote: '电竞不只是游戏，它是我们这一代人的竞技场。',
+                        story: '<p>陈浩然，游戏ID Phoenix，是国内顶尖电竞战队的核心选手。今年，他带领队伍在世界总决赛中夺冠。</p><p>夺冠后，他成立了自己的电竞公益基金，帮助更多有天赋的年轻人实现电竞梦想。</p>'
+                    },
+                    ru: {
+                        name: 'Чэнь Хаожань',
+                        title: 'Профессиональный киберспортсмен · Чемпион мира',
+                        tags: ['Киберспорт', 'Чемпион мира'],
+                        quote: 'Киберспорт — это не просто игра. Это арена нашего поколения.',
+                        story: '<p>Чэнь Хаожань, игровой ник Phoenix — ключевой игрок ведущей киберспортивной команды. В этом году он привёл команду к победе на чемпионате мира.</p><p>После победы он создал благотворительный фонд для поддержки талантливой молодёжи в киберспорте.</p>'
+                    }
+                },
+                {
+                    id: 5,
+                    age: 18,
+                    image: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=600&h=800&fit=crop',
+                    zh: {
+                        name: '刘诗涵',
+                        title: '时尚博主 · 可持续时尚倡导者',
+                        tags: ['时尚', '可持续'],
+                        quote: '真正的时尚不是追逐潮流，而是找到属于自己的风格。',
+                        story: '<p>刘诗涵在社交媒体上以可持续时尚内容走红，她倡导用二手改造、旧衣新穿的方式打造个人风格。</p><p>她最近与多个国产品牌合作，推出了自己设计的环保系列服装。</p>'
+                    },
+                    ru: {
+                        name: 'Лю Шихань',
+                        title: 'Фэшн-блогер · Амбассадор устойчивой моды',
+                        tags: ['Мода', 'Экологичность'],
+                        quote: 'Настоящая мода — это не погоня за трендами, а поиск собственного стиля.',
+                        story: '<p>Лю Шихань стала популярной в соцсетях благодаря контенту об устойчивой моде. Она продвигает переделку винтажных вещей и осознанное потребление.</p><p>Недавно она сотрудничала с несколькими брендами для создания экологичной коллекции одежды.</p>'
+                    }
+                },
+                {
+                    id: 6,
+                    age: 21,
+                    image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&h=800&fit=crop',
+                    zh: {
+                        name: '杨子墨',
+                        title: 'AI研究员 · 斯坦福在读博士',
+                        tags: ['学术', '人工智能'],
+                        quote: 'AI的未来不应该由少数人定义，我们需要更多元的声音参与其中。',
+                        story: '<p>杨子墨18岁时以优异成绩被斯坦福大学录取，现在正在攻读人工智能方向的博士学位。</p><p>他的研究方向是AI伦理与公平性，致力于让人工智能技术更加公正和透明。</p>'
+                    },
+                    ru: {
+                        name: 'Ян Цзымо',
+                        title: 'Исследователь ИИ · Аспирант Стэнфорда',
+                        tags: ['Наука', 'Искусственный интеллект'],
+                        quote: 'Будущее ИИ не должно определяться единицами. Нам нужны разные голоса.',
+                        story: '<p>Ян Цзымо поступил в Стэнфорд в 18 лет и сейчас получает докторскую степень в области искусственного интеллекта.</p><p>Его исследования посвящены этике и справедливости ИИ — он стремится сделать технологии более прозрачными и честными.</p>'
+                    }
+                }
+                // 【在这里添加更多人物，复制上面的格式】
+            ];
+
+            /* ============================================
+               🏷️ 分类数据
+               
+               【如何修改分类】
+               直接修改数组中的文字即可
+            ============================================ */
+            var categories = {
+                zh: ['科技创新', '艺术设计', '音乐表演', '体育竞技', '社会公益', '创业故事', '学术研究', '影视娱乐'],
+                ru: ['Технологии', 'Искусство', 'Музыка', 'Спорт', 'Благотворительность', 'Стартапы', 'Наука', 'Кино']
+            };
+
+            // 当前语言（默认中文）
+            var currentLang = 'zh';
+
+            /* ============================================
+               🔄 切换语言函数
+               点击语言按钮时调用
+            ============================================ */
+            function setLang(lang) {
+                currentLang = lang;
+                
+                // 更新按钮状态
+                document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+                document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+                
+                // 更新所有带 data-i18n 属性的元素
+                var elements = document.querySelectorAll('[data-i18n]');
+                for (var i = 0; i < elements.length; i++) {
+                    var key = elements[i].getAttribute('data-i18n');
+                    if (translations[lang][key]) {
+                        elements[i].innerHTML = translations[lang][key];
+                    }
+                }
+                
+                // 更新输入框占位符
+                var input = document.getElementById('newsletterInput');
+                if (input && translations[lang]['newsletter.placeholder']) {
+                    input.placeholder = translations[lang]['newsletter.placeholder'];
+                }
+                
+                // 重新渲染动态内容
+                renderProfiles();
+                renderCategories();
+            }
+
+            /* ============================================
+               👥 渲染人物卡片函数
+               根据 profiles 数组生成卡片 HTML
+            ============================================ */
+            function renderProfiles() {
+                var grid = document.getElementById('profilesGrid');
+                var html = '';
+                
+                for (var i = 0; i < profiles.length; i++) {
+                    var profile = profiles[i];
+                    var data = profile[currentLang];  // 获取当前语言的数据
+                    
+                    html += '<div class="profile-card" data-id="' + profile.id + '">' +
+                        '<img src="' + profile.image + '" alt="' + data.name + '">' +
+                        '<span class="age">' + profile.age + '</span>' +
+                        '<div class="info">' +
+                        '<h3 class="name">' + data.name + '</h3>' +
+                        '<p class="title">' + data.title + '</p>' +
+                        '<span class="tag">' + data.tags[0] + '</span>' +
+                        '</div></div>';
+                }
+                
+                grid.innerHTML = html;
+                
+                // 为每个卡片添加点击事件
+                var cards = grid.querySelectorAll('.profile-card');
+                for (var j = 0; j < cards.length; j++) {
+                    cards[j].addEventListener('click', function() {
+                        var id = parseInt(this.getAttribute('data-id'));
+                        openModal(id);
+                    });
+                }
+            }
+
+            /* ============================================
+               🏷️ 渲染分类标签函数
+            ============================================ */
+            function renderCategories() {
+                var list = document.getElementById('categoryList');
+                var cats = categories[currentLang];
+                var html = '';
+                
+                for (var i = 0; i < cats.length; i++) {
+                    html += '<a href="#" class="category-item">' + cats[i] + '</a>';
+                }
+                
+                list.innerHTML = html;
+            }
+
+            /* ============================================
+               🔲 打开人物详情弹窗
+            ============================================ */
+            function openModal(id) {
+                // 根据 ID 查找人物
+                var profile = null;
+                for (var i = 0; i < profiles.length; i++) {
+                    if (profiles[i].id === id) {
+                        profile = profiles[i];
+                        break;
+                    }
+                }
+                if (!profile) return;
+                
+                var data = profile[currentLang];
+                
+                // 填充弹窗内容
+                document.getElementById('modalImage').src = profile.image;
+                document.getElementById('modalAge').textContent = profile.age;
+                document.getElementById('modalName').textContent = data.name;
+                document.getElementById('modalTitle').textContent = data.title;
+                
+                // 生成标签
+                var tagsHtml = '';
+                for (var j = 0; j < data.tags.length; j++) {
+                    tagsHtml += '<span class="tag">' + data.tags[j] + '</span>';
+                }
+                document.getElementById('modalTags').innerHTML = tagsHtml;
+                document.getElementById('modalQuote').textContent = data.quote;
+                document.getElementById('modalStory').innerHTML = data.story;
+                
+                // 显示弹窗
+                document.getElementById('modal').classList.add('active');
+                document.body.style.overflow = 'hidden';  // 禁止背景滚动
+            }
+
+            /* ============================================
+               ❌ 关闭弹窗
+            ============================================ */
+            function closeModal() {
+                document.getElementById('modal').classList.remove('active');
+                document.body.style.overflow = '';  // 恢复滚动
+            }
+
+            /* ============================================
+               🍔 汉堡菜单开关
+            ============================================ */
+            function toggleMobileMenu() {
+                var hamburger = document.getElementById('hamburger');
+                var mobileMenu = document.getElementById('mobileMenu');
+                
+                hamburger.classList.toggle('active');
+                mobileMenu.classList.toggle('active');
+                
+                // 菜单打开时禁止背景滚动
+                if (mobileMenu.classList.contains('active')) {
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    document.body.style.overflow = '';
+                }
+            }
+
+            /* ============================================
+               🎯 事件绑定
+            ============================================ */
+            
+            // 语言切换按钮
+            document.getElementById('btn-zh').addEventListener('click', function() {
+                setLang('zh');
+            });
+
+            document.getElementById('btn-ru').addEventListener('click', function() {
+                setLang('ru');
+            });
+
+            // 汉堡菜单按钮
+            document.getElementById('hamburger').addEventListener('click', toggleMobileMenu);
+
+            // 移动端菜单链接（点击后关闭菜单）
+            var mobileLinks = document.querySelectorAll('.mobile-link');
+            for (var i = 0; i < mobileLinks.length; i++) {
+                mobileLinks[i].addEventListener('click', function() {
+                    toggleMobileMenu();
+                });
+            }
+
+            // 弹窗关闭按钮
+            document.getElementById('modalClose').addEventListener('click', closeModal);
+
+            // 点击弹窗背景关闭
+            document.getElementById('modal').addEventListener('click', function(e) {
+                if (e.target.id === 'modal') {
+                    closeModal();
+                }
+            });
+
+            // 按 ESC 键关闭弹窗
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeModal();
+                    // 同时关闭移动端菜单
+                    var mobileMenu = document.getElementById('mobileMenu');
+                    if (mobileMenu.classList.contains('active')) {
+                        toggleMobileMenu();
+                    }
+                }
+            });
+
+            /* ============================================
+               🚀 初始化 - 页面加载时执行
+            ============================================ */
+            renderProfiles();
+            renderCategories();
+            
+        })();
+    </script>
+
+</body>
+</html>
